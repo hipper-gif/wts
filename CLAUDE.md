@@ -1,82 +1,29 @@
-# Wts - CLAUDE.md
+# WTS（画面の名前＝スマルト）
 
-## プロジェクト概要
+介護タクシーの運行管理。日常点検・点呼・出庫・入庫・乗車記録・集金・法定の記録簿と帳票を、運転者がスマホ（PWA）で入れる。PHP + MySQL。1つのコードを会社ごとの DB と URL で分けて使う（マルチテナント）。Smiley 自社のほか、他社（Lino・Fire Mountain Brothers）に提供している＝**URL とパスは変えられない**（ADR-0001 D2）。
 
-介護タクシー運行管理システム。Smiley自社運用 + Lino（他社事業者）提供。
+- 本番（Smiley）＝`https://tw1nkle.com/Smiley/taxi/wts/`。他社＝`https://tw1nkle.com/wts-tenants/<テナントID>/`。会社の一覧＝`scripts/tenants.conf`
+- 開発環境＝`https://twinklemark.xsrv.jp/Smiley/taxi/wts/`（main の CI が緑になると自動で置かれる）
+- DB＝`twinklemark_wts`（Smiley）・`twinklemark_wts<テナントID>`（他社）。置き場の決まり＝clio `knowledge/deploy-layout.md`
 
-## デプロイ先
+## 3つの問いの答えの場所
 
-- **使う人区分**:
-  - 🌐 顧客（Lino他社事業者向け）= **🔒 提供済・URL/パス恒久維持**
-  - 🏢 社内（Smiley運用）
-- **本番URL**: https://tw1nkle.com/Smiley/taxi/wts/
-- **テストURL**: https://twinklemark.xsrv.jp/Smiley/taxi/wts/
-- **本番パス**: `~/tw1nkle.com/public_html/Smiley/taxi/wts/`
-- **テストパス**: `~/twinklemark.xsrv.jp/public_html/Smiley/taxi/wts/`
-- **DB**: `twinklemark_wts` + `twinklemark_wtslino`（テナント分離）
-- **⚠️ 重要**: Lino提供済のため**URL構成変更不可**。新URL構造への物理移行はしない
-- **詳細ルール**: `clio/knowledge/deploy-layout.md` 参照
+- 仕様（今どう動くか）＝ `docs/ima-no-kimari.md`
+- 要件＝ `ROADMAP.md`（SPEC は無い。ADR-0001 D10 の「SPEC をこれから起こす」は未決のまま＝ROADMAP の要確認）
+- 進捗＝ `ROADMAP.md`（済／未の印はここだけ。このファイルには進み具合を書かない）
+- 入口の一覧＝ `docs/INDEX.md`
 
----
+動きを変えたら、同じコミットで `docs/ima-no-kimari.md` を直す。大きな決定は `docs/decisions/` に新しい番号で足す（前の決定は書き換えない）。現場・他社から聞いた事実は `docs/facts.md`（他社ごとの事実は `docs/tenants/<ID>/facts.md`）。
 
-## Clio連携ルール（必須・全プロジェクト共通）
+## この repo での作業の決まり
 
-このリポジトリは **Clio（パーソナル秘書AI）** のタスク管理対象です。
-サブセッション（このリポジトリで開発作業をするClaude Codeセッション）は、以下のルールに従ってください。
-
-### SPEC尊重ルール（磨き込み沼防止・必須）
-
-- リポジトリ直下の **SPEC.md が スコープの正本**。実装は SPEC.md の中核(Must)と受入基準に従う
-- **SPEC.md に記載のない改善（UX磨き・リファクタ・機能追加の思いつき）は実装しない。** SPEC.md の `対象外(Won't)` の W-later に1行記録して報告するだけにする
-- 実装順: 中核(Must)→受入基準 全緑=テスト中リリース → その後に準中核(Should)（公開中昇格の条件）。任意(Could)は指示があるときだけ
-- Should欄はSPEC確定時に凍結済み。実装中の思いつきをShouldに追加しない（W-laterへ記録）
-- SPEC.md が無い既存プロジェクトでは、Clio側の「リリース判定チェック」結果（ROADMAP.md の DoD）を正とする
-- 型の定義: `clio/knowledge/spec-method.md`
-
-### Nicolio API 情報
-
-| 項目 | 値 |
-|------|-----|
-| API URL | `https://twinklemark.xsrv.jp/nicolio-api/api.php` |
-| 認証 | `Authorization: Bearer nicolio_secret_2525xsrv` |
-| タスク更新 | `PATCH /tasks?id=eq.{UUID}` |
-
-### タスクステータス即時更新（必須）
-
-**作業が進んだら、その場でタスクのnext_actionとstatusを更新する。セッション終了まで待たない。**
-
-以下のいずれかに該当したら即更新:
-- 成果物（ファイル・コード・設計書等）を完成した
-- git commit & push した
-- ブロッカーが解消された（前提機能の完成等）
-- フェーズが進んだ（要件定義→実装等）
-
-**next_actionの書き方**: 完了した内容（過去形）ではなく、**次にやるべきこと**を書く。
-
-```bash
-# 更新例
-python -c "
-import urllib.request, json
-url = 'https://twinklemark.xsrv.jp/nicolio-api/api.php/tasks?id=eq.{TASK_UUID}'
-data = json.dumps({'next_action': '次にやること', 'status': '進行中'}).encode()
-req = urllib.request.Request(url, data=data, headers={
-    'Authorization': 'Bearer nicolio_secret_2525xsrv',
-    'Content-Type': 'application/json'
-}, method='PATCH')
-urllib.request.urlopen(req)
-"
-```
-
-### セッション完了時プロトコル（必須）
-
-セッション終了前に**必ず**以下を実行:
-
-1. **git commit & push** — 未コミット変更を残さない
-2. **タスク更新** — next_actionが「次のステップ」を指しているか確認。完了したアクションが残っていたら書き換える
-3. **git status** — 未コミットがないことを最終確認
-
-### Git運用ルール
-
-- デプロイしたら**必ず** git commit & push（デプロイ済みコードがGitHub未反映の状態を残さない）
-- 作業の区切り（機能追加・バグ修正・設定変更等）ごとにこまめに commit & push
-- コミットメッセージは日本語で簡潔に
+- ROADMAP に無い改善は実装せず、ROADMAP に1行足して報告する（型＝clio `knowledge/spec-method.md`）
+- **他社が使っている。** URL・パス・ログインの形を変えない。画面や DB を変えたら、全テナントに配るまで他社は古いまま（`scripts/deploy_all_tenants.sh`。配る前に、各社の `migration_history` と `wts/sql/` の差を見る＝`docs/tenants/README.md` §7）
+- DB の形を変えるときは `wts/sql/` に次の番号の SQL を足し（データを変える SQL は2回流しても同じ結果になる書き方）、新しい会社の土台 `wts/sql/tenant_base/000_schema.sql` にも同じ変更を入れる
+- 法定の記録（点呼・点検・入庫）は推定の値で埋めない。後から入れるときは備考に「【YYYY-MM-DD 事後登録】」と根拠を書く（ADR-0002）
+- `session_start()` を新しく書くときは、先に `wts_session_boot()` を呼ぶ（ADR-0008）
+- 人（社員）の全社の正本は Mneme、利用者は Xenia。WTS の `users`・利用者の表は例外として持つコピー（ADR-0003 D19・ADR-0001 D4）
+- 出し方＝main に push すると Xサーバーの CI（`ci/check.sh`＝PHP の構文検査）が回り、緑なら開発環境へ置く（`ci/deploy.sh`）。本番（全テナント）は `bash scripts/deploy_all_tenants.sh` を手で。出す前に `git pull --rebase`、出したら commit と push
+- 新しい会社を足す手順＝`docs/tenants/README.md`。公開デモ（`demo`）は作りが違う（ADR-0009）
+- DB のパスワード・トークン・初期パスワードを repo に書かない（Mneme credentials か サーバーの `.env`）
+- タスクの更新は clio `scripts/nicolio_client.py` で行う（トークンをこの repo に書かない）。タスクに紐づくコミットには `task:UUID`。共通の決まりは `~/CLAUDE.md`
