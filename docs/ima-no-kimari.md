@@ -160,7 +160,7 @@
 - テナントごとにフォルダと DB。`.env` に DB_HOST・DB_NAME・DB_USER・DB_PASS・APP_BASE_PATH（デモだけ DEMO_LOGIN_ID）。APP_BASE_PATH が無いと Smiley として動く〔config/database.php・tenant.php 70〕
 - エラーログは全テナントが同じファイルに書く〔wts/.user.ini〕
 - DB の変更は `wts/sql/` の連番 SQL（今は 003〜029）。`migration_history` に success と記録されたものは流さない。1本失敗したら後ろは流さない。checksum は残すが照合しない〔sql/run_migration.php〕。本番 kinki・lino・fmb は 029 まで適用済み（2026-12-01）
-- 空の DB の土台は `sql/tenant_base/000_schema.sql`＋`001_seed.sql`。開設時に連番を全部「済」として登録する（`--baseline`）〔ADR-0004・0005〕。**今の土台には 028 の控えの表（`deleted_records_archive`）が入っていない**（不具合・ROADMAP）
+- 空の DB の土台は `sql/tenant_base/000_schema.sql`＋`001_seed.sql`。開設時に連番を全部「済」として登録する（`--baseline`）〔ADR-0004・0005〕。土台は 029 まで（028 の控えの表 `deleted_records_archive` を含む）入っている。連番の SQL を足したら同じ変更を土台にも入れる
 - **出し方**: push → Xサーバーの CI が `wts/` の全 PHP を php8.1 で構文検査（パスワードの直書き・display_errors は注意だけ）→ 緑なら開発環境へ rsync（消えたファイルは消さない・SQL は流さない）〔ci/check.sh・ci/deploy.sh〕
 - 本番（kinki を含む全テナント）は手元から `bash scripts/deploy_all_tenants.sh`。配る元は**手元の作業フォルダの `wts/`**。配る前に検証用の置き場で主要画面を描いて JS の構文を確かめ、通らなければ配らない。各社へ tar を上書きで広げ（`.env`・`uploads` は残す。消えたファイルは残る）、未適用の連番 SQL を流す（失敗しても「警告」と出すだけで成功扱い）〔scripts/deploy_all_tenants.sh〕
 - 本番にだけ残るファイル（repo から消したが配布が消さない）: `includes/cash_daily.php`・`cash_monthly.php`・`cash_reports.php`・`cash_settings.php`（5テナント）・`js/cash-mobile.js`（lino）・`tools/` の JSON 2本（2026-12-01 の md5 比較）

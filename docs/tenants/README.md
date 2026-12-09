@@ -14,7 +14,7 @@ WTS を新しい事業者に提供するときの手順書。**この文書が�
 | ヒアリングシート（客に送る） | `docs/hearing-sheet.xlsx` | 空欄・そのまま送付可 |
 | シート生成スクリプト | `scripts/generate_hearing_sheet.py` | 再生成が必要なときだけ |
 | 記入済シート → JSON 変換 | `scripts/parse_hearing_sheet.py` | |
-| テナント基盤スキーマ（37テーブル） | `wts/sql/tenant_base/000_schema.sql` | 2026-09-18 に本番から取得 |
+| テナント基盤スキーマ（38テーブル。2026-12-09 に 028 の控えの表を足した） | `wts/sql/tenant_base/000_schema.sql` | 2026-09-18 に本番から取得 |
 | テナント初期データ | `wts/sql/tenant_base/001_seed.sql` | 会社固有の値は空 |
 | DB作成（XServer API） | `scripts/create_tenant_db.py` | 2026-09-18 実地確認済 |
 | 構築スクリプト | `scripts/provision_tenant.sh` | |

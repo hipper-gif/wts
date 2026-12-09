@@ -2,8 +2,8 @@
 -- WTS テナント基盤スキーマ（新テナント用・構造のみ / データなし）
 --
 -- 生成元: 稼働中の twinklemark_wts（Smiley本番）を 2026-09-18 に mysqldump
---         ＋ 2026-09-24 sql/021（users の配車4列）・2026-09-25 sql/022（customers.residence_location_id）・2026-09-26 sql/023（vehicles.shaken_expiry_date）・2026-10-07 sql/024（cash_count_details.period_start_date）を手で反映
--- 収録:   37テーブル + トリガー4件（arrival_records の走行距離・車両積算距離の自動計算）。
+--         ＋ 2026-09-24 sql/021（users の配車4列）・2026-09-25 sql/022（customers.residence_location_id）・2026-09-26 sql/023（vehicles.shaken_expiry_date）・2026-10-07 sql/024（cash_count_details.period_start_date）・2026-12-09 sql/028（deleted_records_archive 表）を手で反映
+-- 収録:   38テーブル（2026-12-09 に 028 の控えの表を足した） + トリガー4件（arrival_records の走行距離・車両積算距離の自動計算）。
 --         dispatch_* 8テーブルは除外済み。これは HaiGO（配車PWA）のテーブルで、
 --         WTSのDBに同居している。HaiGO がまだ Smiley 専用なので外してある。
 --         HaiGO も同梱するテナントなら、この除外を見直すこと
@@ -574,6 +574,22 @@ CREATE TABLE `daily_inspections` (
   CONSTRAINT `daily_inspections_ibfk_1` FOREIGN KEY (`driver_id`) REFERENCES `users` (`id`),
   CONSTRAINT `daily_inspections_ibfk_2` FOREIGN KEY (`vehicle_id`) REFERENCES `vehicles` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='日常点検記録';
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `deleted_records_archive` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `batch_id` varchar(32) NOT NULL COMMENT '1回の削除操作の番号（同じ操作で消した行は同じ番号）',
+  `table_name` varchar(64) NOT NULL COMMENT '元の表',
+  `record_id` int(11) NOT NULL COMMENT '元の行の id',
+  `row_json` longtext NOT NULL COMMENT '消す直前の行（全列）',
+  `reason` varchar(100) NOT NULL COMMENT '消した操作（例: サンプルデータ削除）',
+  `deleted_by` int(11) DEFAULT NULL COMMENT '操作したユーザーID',
+  `deleted_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_archive_batch` (`batch_id`),
+  KEY `idx_archive_table_record` (`table_name`,`record_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='画面から消した記録の控え（028）';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
