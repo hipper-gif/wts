@@ -95,6 +95,8 @@ if (isset($_GET['month']) && isset($_GET['vehicle_id'])) {
     echo '<p>パラメータが不正です。date または month, vehicle_id を指定してください。</p>';
     exit;
 }
+// 本人の分と管理者・運行管理者だけ（R30）。車両単位の月次は複数の運転者を含むので管理者・運行管理者だけ
+requireDriverRecordAccess($mode === 'daily' ? ($_GET['driver_id'] ?? 'all') : null);
 
 // =====================================================
 // 月次モード

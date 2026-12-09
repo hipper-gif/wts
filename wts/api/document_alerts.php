@@ -10,6 +10,13 @@ if (!isset($_SESSION['user_id'])) {
     exit;
 }
 
+// 管理者だけ（R29）。書類管理の画面と同じく、免許証の写し等を管理者以外に出さない
+if ($user_role !== 'Admin') {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => '管理者権限が必要です']);
+    exit;
+}
+
 try {
     $pdo = getDBConnection();
 

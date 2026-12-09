@@ -39,6 +39,7 @@ if (!empty($_GET['month'])) {
 if (empty($driver_id_param)) {
     die('driver_idパラメータが必要です。');
 }
+requireDriverRecordAccess($driver_id_param); // 本人の分と管理者・運行管理者だけ（R30）
 
 // 会社情報の取得
 $company_name = '';

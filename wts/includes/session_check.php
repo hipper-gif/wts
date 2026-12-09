@@ -162,6 +162,29 @@ function validateCsrfToken() {
     }
 }
 
+/**
+ * 運転者ごとの帳票（運転日報・点呼記録簿・日常点検記録）を開けるか（R30）。
+ * Admin と運行管理者（is_manager）は全員分。それ以外は自分の driver_id を指した時だけ（all・車両単位は不可）。
+ */
+function canViewDriverRecords($driver_id_param) {
+    global $user_role, $user_id;
+    if ($user_role === 'Admin' || !empty($_SESSION['is_manager'])) {
+        return true;
+    }
+    $p = (string)($driver_id_param ?? '');
+    return $p !== '' && ctype_digit($p) && (int)$p === (int)$user_id;
+}
+
+function requireDriverRecordAccess($driver_id_param) {
+    if (canViewDriverRecords($driver_id_param)) {
+        return;
+    }
+    http_response_code(403);
+    header('Content-Type: text/html; charset=utf-8');
+    echo '<h1>アクセス権限がありません</h1><p>帳票は本人の分と、管理者・運行管理者だけが開けます。</p>';
+    exit;
+}
+
 // 権限チェック関数（permission_levelベース）
 function requireRole($required_role) {
     global $user_role;

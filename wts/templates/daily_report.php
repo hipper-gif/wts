@@ -19,12 +19,14 @@ if (!isset($_SESSION['user_id'])) {
     header('Location: ../index.php');
     exit;
 }
+require_once __DIR__ . '/../includes/session_check.php';
 
 $pdo = getDBConnection();
 
 // パラメータ取得
 $date = $_GET['date'] ?? date('Y-m-d');
 $driver_id_param = $_GET['driver_id'] ?? 'all';
+requireDriverRecordAccess($driver_id_param); // 本人の分と管理者・運行管理者だけ（R30）
 
 // 日付バリデーション
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {

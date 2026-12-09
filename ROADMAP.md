@@ -1,6 +1,6 @@
 # WTS ROADMAP
 
-> Last updated: 2026-12-01
+> Last updated: 2026-12-09
 
 ## 進捗（済／未の印はここだけ。1行＝やること1つ）
 
@@ -45,8 +45,8 @@
 | R26 | ダッシュボードが `api/dashboard_alerts.php` の結果を表示に使っていない（乗務後点呼漏れ直近30日などが画面に出ない）〔dashboard.php 718-726〕 | Clio | 未 |
 | R27 | 出庫の修正の保存で、過去日のロックも本人かどうかもサーバーが確かめない〔departure.php 136-152〕 | Clio | 未 |
 | R28 | 出庫を選ばない入庫が保存でき、走行距離がメーターの全体の値になる・修正画面で「見つかりません」になる（kinki に2件）〔functions.php 522・557・api/edit_arrival_record.php 85〕 | Clio | 未 |
-| R29 | 書類のダウンロード・プレビュー・期限一覧が、管理者でなくてもログインしていれば取り出せる（免許証の写し等）〔api/document_download.php・document_preview.php・document_alerts.php〕 | Clio | 未 |
-| R30 | 運転日報・点呼記録簿・日常点検記録の帳票が、ログインしていれば誰の分でも開ける〔templates/〕 | Clio | 未 |
+| R29 | 書類のダウンロード・プレビュー・期限一覧が、管理者でなくてもログインしていれば取り出せる（免許証の写し等）〔api/document_download.php・document_preview.php・document_alerts.php〕 → 3つとも管理者だけにした（2026-12-09） | Clio | 済 |
+| R30 | 運転日報・点呼記録簿・日常点検記録の帳票が、ログインしていれば誰の分でも開ける〔templates/〕 → 管理者・運行管理者は全員分、それ以外は本人の分だけにした（2026-12-09） | Clio | 済 |
 | R31 | 集金管理の「集金済み」を、ログインしていれば誰でも付け外しできる〔cash_management.php 8-76〕 | Clio | 未 |
 | R32 | User が他人の当日分の点呼・日常点検・乗車記録を直せる・消せる（全画面点検 A-23 と同じ類型） | Clio | 未 |
 | R33 | 現金カウントの上書きで前の値の控え・変更の記録が残らない〔api/save_cash_count.php 141-177〕 | Clio | 未 |
