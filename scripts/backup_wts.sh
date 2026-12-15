@@ -14,8 +14,11 @@ SSH_HOST="sv16114.xserver.jp"
 SSH_PORT="10022"
 SSH_USER="twinklemark"
 SSH_KEY="C:/Users/nikon/projects/SmartClock/twinklemark.key"
-DB_USER="twinklemark_taxi"
-DB_PASS="Smiley2525"
+# DB の接続情報はこのファイルに書かない（社内規約の禁止リスト）。テナントごとに
+# サーバー上のそのテナントの .env（tenants.conf 3列目の公開パス配下）から、サーバーの中で読む。
+# テナントで DB ユーザーが違う（demo＝専用ユーザー）ため、共通の1組にしない。
+# パスワードは手元の PC にも ssh のコマンド行にも出さず、MYSQL_PWD で mysqldump に渡す。
+REMOTE_BASE="/home/twinklemark/tw1nkle.com/public_html"
 NAS_DIR="//LS220D679/share/06.総務・経理・情シス共有フォルダ/wts/backup"
 KEEP_DAYS=30
 
@@ -36,15 +39,15 @@ log() {
 }
 
 # ---- テナント読み込み関数 ----
-# tenants.conf を読み込み、テナントID と DB名 の組を返す
+# tenants.conf を読み込み、テナントID・DB名・公開パス の組を返す
 # ファイルが存在しない場合はデフォルト（kinki/twinklemark_wts）を返す
 load_tenants() {
     if [ -f "${TENANTS_CONF}" ]; then
         # コメント行・空行を除外し、テナントID(第1列) と DB名(第2列) を返す
-        grep -v '^\s*#' "${TENANTS_CONF}" | grep -v '^\s*$' | awk '{print $1, $2}'
+        grep -v '^\s*#' "${TENANTS_CONF}" | grep -v '^\s*$' | awk '{print $1, $2, $3}'
     else
         log "tenants.conf が見つかりません。デフォルト設定で実行します。"
-        echo "kinki twinklemark_wts"
+        echo "kinki twinklemark_wts /Smiley/taxi/wts"
     fi
 }
 
@@ -68,13 +71,14 @@ FAIL_COUNT=0
 # 各テナントをバックアップ
 # fd3で読む: ループ内のssh/scpがstdinを食べて2件目以降が黙ってスキップされるのを防ぐ
 # （2026-08-05発覚: 合計=2なのに成功=1・失敗=0でlinoが一度も処理されていなかった）
-while read -r -u 3 TENANT_ID DB_NAME; do
+while read -r -u 3 TENANT_ID DB_NAME BASE_PATH; do
     # 空行スキップ
     [ -z "${TENANT_ID}" ] && continue
 
     BACKUP_FILE="wts_${TENANT_ID}_${DATE_STR}.sql.gz"
     REMOTE_TMP="/tmp/${BACKUP_FILE}"
     NAS_FILE="${NAS_DIR}/${BACKUP_FILE}"
+    SRC_ENV="${REMOTE_BASE}${BASE_PATH}/.env"
 
     log "[${TENANT_ID}] バックアップ開始 (DB: ${DB_NAME})"
 
@@ -85,7 +89,7 @@ while read -r -u 3 TENANT_ID DB_NAME; do
         -o StrictHostKeyChecking=no \
         -o ConnectTimeout=30 \
         "${SSH_USER}@${SSH_HOST}" \
-        "mysqldump -u ${DB_USER} -p'${DB_PASS}' --single-transaction --routines --triggers --hex-blob ${DB_NAME} 2>/dev/null | gzip > ${REMOTE_TMP}"; then
+        "set -o pipefail; U=\$(grep '^DB_USER=' ${SRC_ENV} | cut -d= -f2- | tr -d '\r'); P=\$(grep '^DB_PASS=' ${SRC_ENV} | cut -d= -f2- | tr -d '\r'); [ -n \"\$U\" ] && [ -n \"\$P\" ] || exit 2; MYSQL_PWD=\"\$P\" mysqldump -u \"\$U\" --single-transaction --routines --triggers --hex-blob ${DB_NAME} 2>/dev/null | gzip > ${REMOTE_TMP}"; then
         log "[${TENANT_ID}] エラー: mysqldump 失敗。スキップします。"
         FAIL_COUNT=$((FAIL_COUNT + 1))
         continue

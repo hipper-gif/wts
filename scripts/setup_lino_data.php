@@ -7,10 +7,16 @@
 $pass_suzuki = $argv[1] ?? 'changeme1';
 $pass_matsuo = $argv[2] ?? 'changeme2';
 
+// DB の接続情報はこのファイルに書かない（社内規約の禁止リスト）。サーバー上の lino テナントの .env から読む。
+$env = parse_ini_file('/home/twinklemark/tw1nkle.com/public_html/wts-tenants/lino/.env', false, INI_SCANNER_RAW);
+if (!$env || empty($env['DB_USER']) || empty($env['DB_PASS'])) {
+    fwrite(STDERR, "lino の .env から DB_USER / DB_PASS を読めません\n");
+    exit(1);
+}
 $pdo = new PDO(
     'mysql:host=localhost;dbname=twinklemark_wtslino;charset=utf8mb4',
-    'twinklemark_taxi',
-    'Smiley2525',
+    $env['DB_USER'],
+    $env['DB_PASS'],
     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
 );
 

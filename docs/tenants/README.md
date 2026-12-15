@@ -147,7 +147,7 @@ bash docs/manual/deploy.sh <ID>      # → https://tw1nkle.com/wts-tenants/<ID>/
 | 件 | 内容 |
 |---|---|
 | 検証用DB | 実地検証に使った `twinklemark_wtsverify` は**保持**（2026-09-18 杉原氏「今後も使うかも」）。削除しない |
-| 平文パスワード | `scripts/backup_wts.sh` と `scripts/setup_lino_data.php` にDBパスワードが直書きされたまま（社内規約の禁止事項）。バックアップ定時実行を壊す恐れがあるため未修正 |
+| 平文パスワード | 2026-12-15 にスクリプトからは外した（backup_wts.sh＝テナントごとにサーバー上の .env から読む・setup_lino_data.php＝lino の .env から読む・使っていない backup_wts.ps1 は削除）。**git の履歴には値が残る**ので、twinklemark_taxi のパスワードの入れ替えは別に判断する |
 | Lino のスキーマ差分 | 上記 §6 |
 | `sql/006` が MariaDB で通らない | `ADD CONSTRAINT IF NOT EXISTS` をこのサーバーの MariaDB が受け付けない（2026-09-24 稽古で発覚）。**空DB経路（baseline）では実行されないので新規テナントには影響しない**が、既存DBに未適用として流すと止まる。kinki/lino は baseline 登録で success 扱い |
 | **`deploy_all_tenants.sh` は migration_history に無いSQLを全部流す** | 手で当てて記録しなかったSQLがあると配布時にもう一度走る。2026-09-24 に `015_fix_fiscal_year_off_by_one.sql`（年度 −1・非冪等）が Smiley で二重適用され、年次報告書の年度がずれて未提出アラートが出た（同日 +1 で復旧・015 に二重適用ガードを追加）。**配布前に `SELECT filename FROM migration_history` と `sql/` の差を見る**。データを変えるSQLは必ず冪等に書く |

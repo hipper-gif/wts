@@ -166,7 +166,7 @@
 - 本番にだけ残るファイル（repo から消したが配布が消さない）: `includes/cash_daily.php`・`cash_monthly.php`・`cash_reports.php`・`cash_settings.php`（5テナント）・`js/cash-mobile.js`（lino）・`tools/` の JSON 2本（2026-12-01 の md5 比較）
 - **開設**: `create_tenant_db.py <ID> --apply`（XServer API で DB を作り、共有ユーザー `twinklemark_taxi` に権限を足す）→ `provision_tenant.sh`（コードは**サーバー上の Smiley 本番フォルダから**写し、土台だけ repo から送る。空 DB なら土台→初期データ→baseline。`system_name`・利用開始日を入れ、`admin` を乱数パスワードで作る）。運用中の会社に再実行すると `.env` と admin のパスワードを書き直す〔scripts/create_tenant_db.py・provision_tenant.sh・docs/tenants/README.md〕
 - **公開デモ**: 専用の DB ユーザー・一般ユーザーで自動ログイン・毎朝 4:20 に作り直し（全表を消して base を流し、`tools/demo_seed.php` で今日基準の架空データ）〔scripts/demo/reset_demo.sh・ADR-0009〕。**今のデモの DB は 024 までの形**（025〜029 が入っていない）＝base を取り直していない（ROADMAP）
-- **バックアップ**: Windows の PC のタスク（どの端末かは見ていない）が毎日 2:00 に `scripts/backup_wts.bat`→`backup_wts.sh` で `tenants.conf` の全 DB を mysqldump し NAS に30日分（2026-12-01 のログは5社とも成功）。サーバーの cron でも HaiGO 側の `backup_wts_db.sh` が 1:45 に動いている〔scripts/backup_wts.sh・サーバー crontab〕
+- **バックアップ**: Windows の PC のタスク（どの端末かは見ていない）が毎日 2:00 に `scripts/backup_wts.bat`→`backup_wts.sh` で `tenants.conf` の全 DB を mysqldump し NAS に30日分。DB の接続情報はテナントごとにサーバー上のその .env から読む（スクリプトに書かない）。demo は 12/15 まで権限エラーで中身の無いファイルになっていた（pipefail が無く成功と記録）＝12/15 から5社とも中身ありで取れる。サーバーの cron でも HaiGO 側の `backup_wts_db.sh` が 1:45 に動いている〔scripts/backup_wts.sh・サーバー crontab〕
 - 他社への使い方マニュアルは `docs/manual/` の原稿から会社ごとに作り、`/wts-tenants/<ID>/manual/` に置く（パスワードは書かない）〔docs/manual/build.py・deploy.sh〕
 
 ## 書いていないこと（見ていない）
