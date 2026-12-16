@@ -27,7 +27,7 @@
 | 9 | ヒアリングシート | 新しい会社に送る用紙と、読み取りの道具 | `docs/hearing-sheet.xlsx`・`docs/hearing-sheet.html`・`scripts/parse_hearing_sheet.py` |
 | 10 | 実装 | 画面・API・DB の変更（連番 SQL・新しい会社の土台） | `wts/`・`wts/sql/`・`wts/sql/tenant_base/` |
 | 11 | 出し方・開設の道具 | 全テナントへの配布・開設・会社の一覧・公開デモ・バックアップ | `scripts/` |
-| 12 | 検査 | push ごとの CI（PHP の構文・お金と点呼の決まりのテスト `tests/functions_test.php`）と開発環境への配置 | `ci/check.sh`・`ci/deploy.sh`・`tests/` |
+| 12 | 検査 | push ごとの CI（PHP の構文・お金・点呼・回送キロの決まりのテスト `tests/functions_test.php`）と開発環境への配置 | `ci/check.sh`・`ci/deploy.sh`・`tests/` |
 | 13 | 要望の控え | GitHub Issues #74 ダッシュボード・#75 カレンダー・#76 変更時の届出書類（中身は ROADMAP の行に写した） | repo 外・GitHub `hipper-gif/wts` |
 | 14 | 配車（HaiGO）の正本 | `dispatch_*` の表と配車の決まり（WTS の DB に同居） | repo 外・`haigo` repo |
 

@@ -223,11 +223,8 @@ foreach ($target_drivers as $driver) {
         }
     }
 
-    // 回送距離の計算（走行距離 - 実車距離）
-    $dead_run_distance = null;
-    if ($has_ride_distance && $total_distance !== null) {
-        $dead_run_distance = $total_distance - $total_ride_distance;
-    }
+    // 回送距離（走行距離 - 実車距離）。決まりは functions.php の wtsDeadRunKm の1か所
+    $dead_run_distance = wtsDeadRunKm($total_distance, $has_ride_distance ? $total_ride_distance : null);
 
     $report['summary'] = [
         'total_rides' => $total_rides,
@@ -584,7 +581,7 @@ $date_display .= '（' . $day_of_week . '）';
             <td class="label" style="padding-left:16px;">走行距離:</td>
             <td class="value"><?= $s['total_distance'] !== null ? number_format($s['total_distance']) . ' km' : '' ?></td>
             <td class="label" style="padding-left:16px;">実車:</td>
-            <td class="value"><?= $s['total_ride_distance'] !== null ? number_format($s['total_ride_distance'], 1) . ' km' : '' ?><?= $s['dead_run_distance'] !== null ? ' / 回送: ' . number_format($s['dead_run_distance'], 1) . ' km' : '' ?></td>
+            <td class="value"><?= $s['total_ride_distance'] !== null ? number_format($s['total_ride_distance'], 1) . ' km' : '' ?><?= $s['dead_run_distance'] !== null ? ' / 回送: ' . number_format($s['dead_run_distance'], 1) . ' km' . (wtsDeadRunNeedsCheck($s['dead_run_distance']) ? '（要確認：実車キロが走行キロより長い）' : '') : '' ?></td>
         </tr>
     </table>
 

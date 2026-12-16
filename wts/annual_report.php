@@ -300,7 +300,7 @@ function getTransportResults($pdo, $year) {
 
         // 実車キロ・回送キロ
         $total_ride_distance = floatval($transport_data['total_ride_distance'] ?? 0);
-        $dead_run_distance = max(0, floatval($total_distance) - $total_ride_distance);
+        $dead_run_distance = wtsDeadRunKm($total_distance, $total_ride_distance); // 日報と同じ1か所（マイナスは入れ間違いの印として残す）
 
         return [
             'start_date' => $start_date,

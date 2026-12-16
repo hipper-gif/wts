@@ -161,6 +161,7 @@ table.tt th.vertical-label {
 }
 
 /* 内訳ブロック */
+.input-error { background: #fde2e2 !important; outline: 2px solid #c62828; }
 .req-total-row { display: flex; align-items: center; gap: 2mm; margin-bottom: 2mm; }
 .req-total-row label { white-space: nowrap; font-weight: bold; }
 .req-total-row .total-box {
@@ -400,10 +401,20 @@ table.tt input:focus, .company-table input:focus, .date-line input:focus {
         return (n || 0).toLocaleString('ja-JP');
     }
 
+    // 枚数・料金は 0 以上の整数だけ。マイナス・小数・文字は計算に混ぜず、欄を赤くして合計を「要確認」にする
+    // （市へ出す請求額なので、黙って切り捨てた数字を印刷させない。2026-12-16）
+    let invalid = false;
+    function wholeNumber(el) {
+        const v = (el && el.value || '').trim();
+        const ok = v === '' || /^\d+$/.test(v);
+        if (el) el.classList.toggle('input-error', !ok);
+        if (!ok) invalid = true;
+        return ok && v !== '' ? parseInt(v, 10) : 0;
+    }
+
     function getFareValue(fare) {
         if (fare === 'other') {
-            const el = document.querySelector('.fare-other');
-            return parseInt(el && el.value, 10) || 0;
+            return wholeNumber(document.querySelector('.fare-other'));
         }
         return parseInt(fare, 10) || 0;
     }
@@ -411,12 +422,13 @@ table.tt input:focus, .company-table input:focus, .date-line input:focus {
     function recalc() {
         const monthCount = [0, 0, 0];
         const monthAmount = [0, 0, 0];
+        invalid = false;
 
         // 各セルの金額を再計算
         document.querySelectorAll('.count-input').forEach(input => {
             const col = parseInt(input.dataset.col, 10);
             const fare = input.dataset.fare;
-            const count = parseInt(input.value, 10) || 0;
+            const count = wholeNumber(input);
             const fareValue = getFareValue(fare);
             const amount = count * fareValue;
 
@@ -436,9 +448,10 @@ table.tt input:focus, .company-table input:focus, .date-line input:focus {
         // 総合計
         const totalC = monthCount.reduce((a, b) => a + b, 0);
         const totalA = monthAmount.reduce((a, b) => a + b, 0);
-        document.getElementById('totalCount').textContent = fmt(totalC);
-        document.getElementById('totalAmount').textContent = fmt(totalA);
-        document.getElementById('grandTotalDisplay').textContent = fmt(totalA);
+        const shown = invalid ? '要確認' : fmt(totalA);
+        document.getElementById('totalCount').textContent = invalid ? '要確認' : fmt(totalC);
+        document.getElementById('totalAmount').textContent = shown;
+        document.getElementById('grandTotalDisplay').textContent = shown;
     }
 
     function syncMonthLabels() {

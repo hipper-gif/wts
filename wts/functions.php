@@ -432,6 +432,23 @@ function wtsRideRevenue(array $r) {
 }
 
 /**
+ * 回送キロ＝走行キロ（メーター）− 実車キロ。日報と輸送実績報告書が呼ぶ1か所（2026-12-16 まで日報はそのまま・年報は 0 に切り上げで、答えが違った）。
+ * どちらかが分からなければ null。マイナス（実車が走行より長い＝メーターか実車キロの入れ間違い）は 0 に丸めずそのまま返す。
+ * 0 にすると入れ間違いが見えなくなるため。表示する所は wtsDeadRunNeedsCheck() で「要確認」を添える。
+ */
+function wtsDeadRunKm($totalKm, $rideKm) {
+    if ($totalKm === null || $totalKm === '' || $rideKm === null || $rideKm === '') {
+        return null;
+    }
+    return round((float)$totalKm - (float)$rideKm, 1);
+}
+
+/** 回送キロが入れ間違いを示しているか（マイナス） */
+function wtsDeadRunNeedsCheck($deadRunKm) {
+    return $deadRunKm !== null && $deadRunKm < 0;
+}
+
+/**
  * 乗車記録を保存するときの金額（登録・修正で共通）。合計運賃＝運賃＋追加料金。
  * 現金・カードは支払方法に合わせて全額を入れ、その他（チケット等）は両方 0。
  * 数字でない・マイナスの料金は InvalidArgumentException（画面に理由を出す）。

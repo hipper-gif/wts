@@ -6,6 +6,7 @@
  * 守るもの:
  *   - 乗車記録の金額（合計運賃・現金・カード）  calcRideAmounts
  *   - 売上の式（PHP 版と SQL 版が同じ答え・現金/カードの古い記録の扱い）  wtsRideRevenue・wtsSqlRideRevenue/Cash/Card
+ *   - 回送キロ（日報と輸送実績報告書が同じ答え・入れ間違いのマイナスを隠さない）  wtsDeadRunKm
  *   - 現金カウントの合計と基準おつり  calcCashCountTotal・getCashBaseTotal
  *   - 点呼の必須項目・アルコール（ADR-0013/0014/0015）  validateDutyCallInput・isAlcoholDetected・wtsSqlAlcoholDetected
  *   - 登録できる日付・過去日の編集（ADR-0012/0016/0017）  normalizeDutyCallDate・canRegisterDailyRecordDate・canEditByDate
@@ -135,6 +136,22 @@ logAudit($db, 12, 'edit', 5, 'ride_record', [['field' => 'fare', 'old' => '1500'
 check('監査ログ: 変えた項目ごとに1行・種別つき', $db->query('SELECT record_type, field_changed, old_value, new_value, reason FROM inspection_audit_logs ORDER BY id')->fetchAll(PDO::FETCH_NUM), [
     ['ride_record', 'fare', '1500', '1800', '金額の訂正'], ['ride_record', 'charge', '0', '300', '金額の訂正'],
 ]);
+
+// ---- 回送キロ（日報と輸送実績報告書の1か所） ----
+check('回送: 走行 120km − 実車 85.5km = 34.5km', wtsDeadRunKm(120, 85.5), 34.5);
+check('回送: メーターの値が文字でも計算する', wtsDeadRunKm('120', '0'), 120.0);
+check('回送: 走行キロが分からなければ出さない', wtsDeadRunKm(null, 10), null);
+check('回送: 実車キロを入れていない日は出さない', wtsDeadRunKm(120, null), null);
+check('回送: 実車が走行より長いときは 0 に丸めず、マイナスのまま返す', wtsDeadRunKm(50, 60), -10.0);
+check('回送: マイナスは要確認', [wtsDeadRunNeedsCheck(-10.0), wtsDeadRunNeedsCheck(0.0), wtsDeadRunNeedsCheck(null)], [true, false, false]);
+$deadCopies = [];
+foreach (['annual_report.php', 'templates/daily_report.php'] as $f) {
+    $src = (string)file_get_contents(__DIR__ . '/../wts/' . $f);
+    if (strpos($src, 'wtsDeadRunKm(') === false || preg_match('/\$total_distance\)?\s*-\s*\$total_ride_distance/', $src)) {
+        $deadCopies[] = $f;
+    }
+}
+check('回送: 日報と年報は wtsDeadRunKm を呼ぶ（引き算を書き写していない）', $deadCopies, []);
 
 echo $fails === 0 ? "\nすべて通りました\n" : "\n{$fails} 件 失敗\n";
 exit($fails === 0 ? 0 : 1);
