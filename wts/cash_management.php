@@ -164,11 +164,11 @@ function getRideBreakdown($pdo, $start_date, $end_date, $driver_id) {
                 r.id, r.ride_date, r.ride_time,
                 r.pickup_location, r.dropoff_location,
                 r.passenger_count,
-                COALESCE(r.total_fare, r.fare + COALESCE(r.charge, 0)) as total_fare,
+                " . wtsSqlRideRevenue('r') . " as total_fare,
                 r.fare, COALESCE(r.charge, 0) as charge,
                 r.payment_method,
-                COALESCE(r.cash_amount, 0) as cash_amount,
-                COALESCE(r.card_amount, 0) as card_amount
+                " . wtsSqlRideCash('r') . " as cash_amount,
+                " . wtsSqlRideCard('r') . " as card_amount
             FROM ride_records r
             WHERE r.driver_id = ? AND DATE(r.ride_date) BETWEEN ? AND ?
             ORDER BY r.ride_date, r.ride_time";
