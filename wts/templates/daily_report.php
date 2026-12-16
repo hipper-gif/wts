@@ -170,7 +170,7 @@ foreach ($target_drivers as $driver) {
     $total_ride_distance = 0;
     $has_ride_distance = false;
     foreach ($report['rides'] as $ride) {
-        $total_fare += intval($ride['total_fare'] ?? ($ride['fare'] + ($ride['charge'] ?? 0)));
+        $total_fare += wtsRideRevenue($ride); // 売上の決まりは functions.php の1か所
         $total_passengers += intval($ride['passenger_count'] ?? 0);
         if (!empty($ride['ride_distance'])) {
             $total_ride_distance += floatval($ride['ride_distance']);

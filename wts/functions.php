@@ -419,6 +419,45 @@ function wtsSqlRideRevenue($alias = '') {
          . " ELSE COALESCE({$a}fare, 0) + COALESCE({$a}charge, 0) END)";
 }
 
+/**
+ * 1行の売上（PHP 版）。wtsSqlRideRevenue と同じ決まり＝合計運賃が 0 より大きければそれ、無ければ運賃＋追加料金。
+ * 日報など、取ってきた行から PHP で足す所はこれを呼ぶ（tests/functions_test.php が SQL 版と同じ答えかを確かめる）。
+ */
+function wtsRideRevenue(array $r) {
+    $total = $r['total_fare'] ?? null;
+    if ($total !== null && $total !== '' && (int)$total > 0) {
+        return (int)$total;
+    }
+    return (int)($r['fare'] ?? 0) + (int)($r['charge'] ?? 0);
+}
+
+/**
+ * 乗車記録を保存するときの金額（登録・修正で共通）。合計運賃＝運賃＋追加料金。
+ * 現金・カードは支払方法に合わせて全額を入れ、その他（チケット等）は両方 0。
+ * 数字でない・マイナスの料金は InvalidArgumentException（画面に理由を出す）。
+ * @return array{total_fare:int, cash_amount:int, card_amount:int, fare:int, charge:int}
+ */
+function calcRideAmounts($fare, $charge, $payment_method) {
+    $num = function ($v, $label) {
+        $v = trim((string)($v ?? ''));
+        if ($v === '') return 0;
+        if (!preg_match('/^\d+$/', $v)) {
+            throw new InvalidArgumentException($label . 'は 0 以上の整数（円）で入力してください。');
+        }
+        return (int)$v;
+    };
+    $f = $num($fare, '運賃');
+    $c = $num($charge, '追加料金');
+    $total = $f + $c;
+    return [
+        'fare' => $f,
+        'charge' => $c,
+        'total_fare' => $total,
+        'cash_amount' => $payment_method === '現金' ? $total : 0,
+        'card_amount' => $payment_method === 'カード' ? $total : 0,
+    ];
+}
+
 /** 現金で受け取った額。現金額の欄が空の古い記録は、支払方法が現金なら売上の全額とみなす */
 function wtsSqlRideCash($alias = '') {
     $a = $alias !== '' ? $alias . '.' : '';
@@ -600,10 +639,11 @@ function registerArrivalRecord($pdo, array $in, $user_id) {
  * @param array $record レコードデータ
  * @param string $date_column 日付カラム名
  * @param string $user_role ユーザー権限 (Admin/User)
+ * @param string|null $today 今日（テスト用。省略で date('Y-m-d')）
  * @return array ['can_edit'=>bool, 'needs_reason'=>bool, 'lock_reason'=>string]
  */
-function canEditByDate($record, $date_column, $user_role) {
-    $today = date('Y-m-d');
+function canEditByDate($record, $date_column, $user_role, $today = null) {
+    $today = $today ?? date('Y-m-d');
     $record_date = $record[$date_column] ?? '';
 
     if ($record_date >= $today) {

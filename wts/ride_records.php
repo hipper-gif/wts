@@ -83,10 +83,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new Exception('運転者、車両、乗車日、乗車地、降車地は必須です。');
             }
 
-            // 料金システム統一仕様に準拠
-            $total_fare = $fare + $charge;
-            $cash_amount = ($payment_method === '現金') ? $total_fare : 0;
-            $card_amount = ($payment_method === 'カード') ? $total_fare : 0;
+            // 金額の決まりは functions.php calcRideAmounts の1か所（登録・修正で共通・tests/functions_test.php が守る）
+            $amounts = calcRideAmounts($fare, $charge, $payment_method);
+            $fare = $amounts['fare'];
+            $charge = $amounts['charge'];
+            $total_fare = $amounts['total_fare'];
+            $cash_amount = $amounts['cash_amount'];
+            $card_amount = $amounts['card_amount'];
 
             // 出庫記録との紐付け
             $departure_record_sql = "SELECT id, vehicle_id FROM departure_records WHERE driver_id = ? AND departure_date = ? ORDER BY created_at DESC LIMIT 1";
@@ -193,10 +196,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            // 料金システム統一仕様に準拠
-            $total_fare = $fare + $charge;
-            $cash_amount = ($payment_method === '現金') ? $total_fare : 0;
-            $card_amount = ($payment_method === 'カード') ? $total_fare : 0;
+            // 金額の決まりは functions.php calcRideAmounts の1か所（登録・修正で共通・tests/functions_test.php が守る）
+            $amounts = calcRideAmounts($fare, $charge, $payment_method);
+            $fare = $amounts['fare'];
+            $charge = $amounts['charge'];
+            $total_fare = $amounts['total_fare'];
+            $cash_amount = $amounts['cash_amount'];
+            $card_amount = $amounts['card_amount'];
 
             // 変更差分を記録
             $changes = [];
@@ -379,7 +385,7 @@ if ($search_vehicle) {
 }
 
 $rides_sql = "SELECT r.*, u.name as driver_name, v.vehicle_number, v.vehicle_name,
-    COALESCE(r.total_fare, r.fare + COALESCE(r.charge, 0)) as total_amount,
+    " . wtsSqlRideRevenue('r') . " as total_amount,
     CASE WHEN r.is_return_trip = 1 THEN '復路' ELSE '往路' END as trip_type
     FROM ride_records r 
     JOIN users u ON r.driver_id = u.id 

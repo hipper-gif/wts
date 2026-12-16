@@ -268,7 +268,7 @@ function getTransportResults($pdo, $year) {
             SELECT
                 COUNT(*) as ride_count,
                 SUM(rr.passenger_count) as total_passengers,
-                SUM(rr.fare + COALESCE(rr.charge, 0)) as total_revenue,
+                SUM(" . wtsSqlRideRevenue('rr') . ") as total_revenue,
                 COALESCE(SUM(rr.ride_distance), 0) as total_ride_distance
             FROM ride_records rr
             JOIN vehicles v ON rr.vehicle_id = v.id
@@ -286,7 +286,7 @@ function getTransportResults($pdo, $year) {
                 rr.transportation_type,
                 COUNT(*) as count,
                 SUM(rr.passenger_count) as passengers,
-                SUM(rr.fare + COALESCE(rr.charge, 0)) as revenue
+                SUM(" . wtsSqlRideRevenue('rr') . ") as revenue
             FROM ride_records rr
             JOIN vehicles v ON rr.vehicle_id = v.id
             WHERE rr.ride_date BETWEEN ? AND ?
