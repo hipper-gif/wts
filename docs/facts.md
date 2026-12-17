@@ -23,6 +23,7 @@
 | F3 | XeniaシードにWTS由来1,004件(persons/orgs)を投入、WTS×YomiCareマージ8人 | project_xenia L29 | seed実査 |
 | F4 | 配車業務の現実＝父(マネージャー)が電話で予約受け→前日に配車割り振り→当日ドライバー確認、現状TimeTree手運用。HaiGOは本番稼働中・改修中 | project_haigo L13-14 | 現場As-Is |
 | F5 | 本番URL tw1nkle.com/Smiley/taxi/wts/、テスト twinklemark.xsrv.jp/Smiley/taxi/wts/。DB=twinklemark_wts＋twinklemark_wtslino | CLAUDE L12-16 | 環境実査 |
+| F16 | 置き場とDBは会社ごとに別（2026-12-17 本番の `.env` 実査）: Smiley 自社＝`/Smiley/taxi/wts/`・`twinklemark_wts`。Lino＝`/wts-tenants/lino/`・`twinklemark_wtslino`。FMB＝`/wts-tenants/fmb/`・`twinklemark_wtsfmb`（ほかに demo・verify2）。F5 の「DB=wts＋wtslino」は Smiley の URL に Lino が同居しているのではない。Lino の利用＝出庫の記録 4月7・5月13・6月11・7月4・8月2・9月12・10月6件、最後は 2026-10-16。`lino2025` のパスワードでの最後のログインは 10/9、iPhone の「ログインしたまま」は 12/8 22:25 に使われた（開いたが記録なし） | 本番 DB 実査（twinklemark_wtslino の departure_records・users・remember_tokens） | DB実査 |
 
 ### 運行記録の入力実態（2026-09-11 本番DB実査）
 
