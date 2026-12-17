@@ -148,7 +148,7 @@ echo "\n--- Step 3: ユーザー登録 ({$params['users'][0]['name']}他" . coun
 $createdUserIds = [];
 try {
     foreach ($users as $u) {
-        $password = 'TestPass123!';
+        $password = bin2hex(random_bytes(12));  // 毎回ランダム（最後にロールバックするので残らない・合言葉を repo に置かない）
         $hash = password_hash($password, PASSWORD_DEFAULT);
         $isAdmin = $u['is_admin'] ? 1 : 0;
         $permLevel = $u['permission_level'];
